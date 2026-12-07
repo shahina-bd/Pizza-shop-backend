@@ -16,7 +16,7 @@ return [
     'store' => [
         'id' => env('SSLC_STORE_ID'),
         'password' => env('SSLC_STORE_PASSWORD'),
-        'currency' => env('SSLC_STORE_CURRENCY', 'BDT'),
+        'currency' => env('SSLC_STORE_CURRENCY', 'EUR'),
     ],
 
     /**

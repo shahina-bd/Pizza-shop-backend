@@ -98,6 +98,15 @@ class AdminOrderController extends Controller
             \Illuminate\Support\Facades\Log::error('[FCM] Customer notification failed: ' . $e->getMessage());
         }
 
+        // Send automated WhatsApp status update to customer
+        try {
+            $order->loadMissing('user');
+            $whatsApp = app(\App\Services\WhatsAppNotificationService::class);
+            $whatsApp->notifyCustomerStatusUpdate($order, $data['status']);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('[WhatsApp] Status notification failed: ' . $e->getMessage());
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Order status updated successfully',

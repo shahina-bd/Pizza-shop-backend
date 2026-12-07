@@ -19,8 +19,8 @@ class SettingController extends Controller
             // Store Profile
             'restaurant_name' => 'Pizza Delicious',
             'tagline' => 'Artisan Pizzas & Authentic Italian Cuisine',
-            'contact_phone' => '+880 1700-000000',
-            'contact_email' => 'info@pizzaabd.shop',
+            'contact_phone' => '+49 221 75958098',
+            'contact_email' => 'info@pizznapoli.de',
             'store_address' => 'House 12, Road 5, Dhanmondi, Dhaka 1205',
             'opening_hours' => '10:00 AM - 11:00 PM (Everyday)',
 
@@ -29,7 +29,7 @@ class SettingController extends Controller
             'delivery_fee' => 50,
             'free_delivery_min_amount' => 1000,
             'estimated_delivery_time' => '30 - 45 Minutes',
-            'currency_symbol' => '৳',
+            'currency_symbol' => '€',
             'min_order_amount' => 200,
 
             // Notifications & Sound
@@ -39,7 +39,7 @@ class SettingController extends Controller
             // Social Media & Footer
             'facebook_url' => 'https://facebook.com',
             'instagram_url' => 'https://instagram.com',
-            'whatsapp_number' => '+8801700000000',
+            'whatsapp_number' => '+4922175958098',
             'copyright_text' => '© ' . date('Y') . ' Pizza Delicious. All Rights Reserved.',
         ];
     }

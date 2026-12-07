@@ -90,9 +90,17 @@ class PaymentController extends Controller
             $fcm = app(\App\Services\FirebaseNotificationService::class);
             $customerName = $user->name ?? 'Customer';
             $paymentMethod = $request->input('payment_method', 'cod');
+            $currencySymbol = '€';
+            $settingsFile = storage_path('app/settings.json');
+            if (\Illuminate\Support\Facades\File::exists($settingsFile)) {
+                $settingsData = json_decode(\Illuminate\Support\Facades\File::get($settingsFile), true);
+                if (!empty($settingsData['currency_symbol'])) {
+                    $currencySymbol = (string) $settingsData['currency_symbol'];
+                }
+            }
             $fcm->sendToAdmins(
                 "🍕 New Order #{$order->id} Received!",
-                "{$customerName} placed an order of ৳{$order->total} ({$paymentMethod})",
+                "{$customerName} placed an order of {$currencySymbol}{$order->total} ({$paymentMethod})",
                 [
                     'order_id' => (string) $order->id,
                     'total' => (string) $order->total,
@@ -104,6 +112,16 @@ class PaymentController extends Controller
             );
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('[FCM] Admin notification failed: ' . $e->getMessage());
+        }
+
+        // Send automated WhatsApp notifications via API (to Admin & Customer)
+        try {
+            $order->loadMissing(['items.pizza', 'user']);
+            $whatsApp = app(\App\Services\WhatsAppNotificationService::class);
+            $whatsApp->notifyAdminNewOrder($order);
+            $whatsApp->notifyCustomerOrderPlaced($order);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('[WhatsApp] Order notification failed: ' . $e->getMessage());
         }
         
         if ($request->input('payment_method') === 'sslcommerz') {

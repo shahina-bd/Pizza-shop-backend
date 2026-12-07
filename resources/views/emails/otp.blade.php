@@ -3,102 +3,43 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OTP Verification</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-        }
-        .container {
-            max-width: 600px;
-            margin: 20px auto;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        .header {
-            text-align: center;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-        .header h1 {
-            color: #4a5568;
-            margin: 0;
-        }
-        .content {
-            padding: 30px 20px;
-            text-align: center;
-        }
-        .otp-code {
-            font-size: 32px;
-            font-weight: bold;
-            color: #3182ce;
-            background-color: #ebf8ff;
-            display: inline-block;
-            padding: 15px 30px;
-            border-radius: 8px;
-            letter-spacing: 5px;
-            margin: 20px 0;
-            font-family: monospace;
-        }
-        .footer {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid #f0f0f0;
-            font-size: 12px;
-            color: #718096;
-        }
-        .warning {
-            color: #e53e3e;
-            font-size: 12px;
-            margin-top: 15px;
-        }
-        .button {
-            background-color: #3182ce;
-            color: white;
-            padding: 10px 20px;
-            text-decoration: none;
-            border-radius: 5px;
-            display: inline-block;
-            margin-top: 15px;
-        }
-    </style>
+    <title>Pizza Napoli — Admin Login OTP</title>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>{{ config('app.name') }}</h1>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #1f2937; margin: 0; padding: 24px 12px; background-color: #f3f4f6;">
+    <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.08);">
+        <div style="background-color: #141414; padding: 28px 24px; text-align: center; border-bottom: 3px solid #fac564;">
+            <h1 style="color: #fac564; margin: 0; font-size: 24px; letter-spacing: 0.5px;">Pizza Napoli</h1>
+            <p style="color: #d1d5db; margin: 6px 0 0; font-size: 13px;">Admin Portal Security Verification</p>
         </div>
-        
-        <div class="content">
-            <h2>Email Verification</h2>
-            
+
+        <div style="padding: 32px 28px; text-align: center;">
+            <h2 style="margin: 0 0 12px; color: #111827; font-size: 20px;">Your One-Time Verification Code</h2>
+
             @if($userName)
-                <p>Hello {{ $userName }},</p>
+                <p style="margin: 0 0 12px; color: #4b5563; font-size: 15px;">Hello <strong>{{ $userName }}</strong>,</p>
             @else
-                <p>Hello,</p>
+                <p style="margin: 0 0 12px; color: #4b5563; font-size: 15px;">Hello,</p>
             @endif
-            
-            <p>You have requested an OTP for authentication. Please use the following code to complete your verification:</p>
-            
-            <div class="otp-code">
+
+            <p style="margin: 0 0 22px; color: #4b5563; font-size: 14px;">
+                Use the 6-digit verification code below to sign in to the Pizza Napoli Admin Dashboard:
+            </p>
+
+            <div style="display: inline-block; background-color: #141414; color: #fac564; font-size: 34px; font-weight: 700; letter-spacing: 8px; padding: 16px 32px; border-radius: 10px; font-family: 'Courier New', Courier, monospace; border: 1px solid #fac564;">
                 {{ $otp }}
             </div>
-            
-            <p>This OTP is valid for <strong>5 minutes</strong>.</p>
-            
-            <p>If you didn't request this code, please ignore this email or contact support.</p>
+
+            <p style="margin: 22px 0 8px; color: #374151; font-size: 14px;">
+                This code expires in <strong>5 minutes</strong>.
+            </p>
+            <p style="margin: 0; color: #6b7280; font-size: 13px;">
+                If you did not request this login code, you can safely ignore this email.
+            </p>
         </div>
-        
-        <div class="footer">
-            <p>Thank you for using {{ config('app.name') }}</p>
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
-            <p class="warning">This is an automated message, please do not reply to this email.</p>
+
+        <div style="background-color: #f9fafb; padding: 18px 24px; text-align: center; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280;">
+            <p style="margin: 0 0 4px;">&copy; {{ date('Y') }} Pizza Napoli &bull; https://pizznapoli.de</p>
+            <p style="margin: 0; color: #9ca3af;">Automated security message — please do not share this OTP with anyone.</p>
         </div>
     </div>
 </body>

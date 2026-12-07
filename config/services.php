@@ -35,4 +35,28 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => env('WHATSAPP_ENABLED', true),
+        'provider' => env('WHATSAPP_PROVIDER', 'ultramsg'), // 'ultramsg', 'meta', or 'custom'
+        'api_url' => env('WHATSAPP_API_URL', 'https://api.ultramsg.com'),
+        'instance_id' => env('WHATSAPP_INSTANCE_ID', ''),
+        'token' => env('WHATSAPP_TOKEN', ''),
+        'admin_number' => env('WHATSAPP_ADMIN_NUMBER', '4922175958098'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID', ''),
+    ],
+
+    'sms' => [
+        'enabled' => env('SMS_ENABLED', false),
+        'provider' => env('SMS_PROVIDER', 'twilio'), // 'twilio', 'seven', 'vonage', 'bulksmsbd', 'custom'
+        'from' => env('SMS_FROM', 'PizzaNapoli'),
+        'api_key' => env('SMS_API_KEY', ''),
+        'api_secret' => env('SMS_API_SECRET', ''),
+        'api_url' => env('SMS_API_URL', ''),
+        'twilio_sid' => env('SMS_TWILIO_SID', ''),
+        'twilio_token' => env('SMS_TWILIO_TOKEN', ''),
+        'twilio_from' => env('SMS_TWILIO_FROM', ''),
+        'default_country_code' => env('SMS_DEFAULT_COUNTRY_CODE', '49'),
+        'expose_otp_when_unconfigured' => env('OTP_EXPOSE_WHEN_UNCONFIGURED', true),
+    ],
+
 ];
