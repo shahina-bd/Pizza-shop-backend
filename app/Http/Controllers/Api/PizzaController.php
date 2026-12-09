@@ -28,7 +28,7 @@ class PizzaController extends Controller
 
         $defaultPerPage = $request->boolean('admin') ? 50 : 6;
         $perPage = $request->integer('per_page', $defaultPerPage);
-        $pizzas = $query->latest()->paginate($perPage);
+        $pizzas = $query->orderByDesc('id')->paginate($perPage);
 
         return PizzaResource::collection($pizzas);
     }
@@ -86,6 +86,29 @@ class PizzaController extends Controller
         ]);
     }
 
+    protected function handleImageUpload(Request $request): ?string
+    {
+        $file = $request->file('image_file');
+        if (! $file && $request->hasFile('image')) {
+            $file = $request->file('image');
+        }
+
+        if (! $file || ! $file->isValid()) {
+            return null;
+        }
+
+        $destination = public_path('uploads/pizzas');
+        if (! is_dir($destination)) {
+            @mkdir($destination, 0755, true);
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $filename = 'pizza_' . time() . '_' . uniqid() . '.' . $ext;
+        $file->move($destination, $filename);
+
+        return 'uploads/pizzas/' . $filename;
+    }
+
     public function store(Request $request)
     {
         if (! $request->has('price') && $request->has('selling_price')) {
@@ -94,24 +117,45 @@ class PizzaController extends Controller
         if (! $request->has('status') && $request->has('is_active')) {
             $request->merge(['status' => $request->input('is_active')]);
         }
+        if (is_string($request->input('extras'))) {
+            $decoded = json_decode($request->input('extras'), true);
+            if (is_array($decoded)) {
+                $request->merge(['extras' => $decoded]);
+            }
+        }
 
-        $data = $request->validate([
+        $rules = [
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'image' => 'nullable|string',
+            'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'size' => 'nullable|string',
             'extras' => 'nullable|array',
             'extras.*.name' => 'required_with:extras|string|max:100',
             'extras.*.price' => 'required_with:extras|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
             'status' => 'nullable|boolean',
-        ]);
+        ];
+
+        if ($request->hasFile('image')) {
+            $rules['image'] = 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120';
+        } else {
+            $rules['image'] = 'nullable|string|max:1000';
+        }
+
+        $data = $request->validate($rules);
+        unset($data['image_file']);
+
+        $uploadedPath = $this->handleImageUpload($request);
+        if ($uploadedPath) {
+            $data['image'] = $uploadedPath;
+        }
 
         $data['status'] = $request->boolean('status', true);
 
         $pizza = Pizza::create($data);
+        $pizza->load(['category']);
 
         return response()->json([
             'success' => true,
@@ -122,6 +166,15 @@ class PizzaController extends Controller
     public function update(PizzaUpdateRequest $request, Pizza $pizza)
     {
         $data = $request->validated();
+        unset($data['image_file']);
+
+        $uploadedPath = $this->handleImageUpload($request);
+        if ($uploadedPath) {
+            $data['image'] = $uploadedPath;
+        } elseif (! array_key_exists('image', $data)) {
+            unset($data['image']);
+        }
+
         $data['status'] = $request->boolean('status');
 
         $pizza->update($data);

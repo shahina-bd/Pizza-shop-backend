@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Pizza;
 use App\Models\User;
+use App\Services\PayPalService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Raziul\Sslcommerz\Facades\Sslcommerz;
@@ -20,7 +21,7 @@ class PaymentController extends Controller
     {
         $request->validate([
             'address' => 'required|string',
-            'payment_method' => 'required|string|in:cod,sslcommerz',
+            'payment_method' => 'required|string|in:cod,paypal,sslcommerz',
             'items' => 'required|array',
             'items.*.pizza_id' => 'required|integer|exists:pizzas,id',
             'items.*.quantity' => 'required|integer|min:1',
@@ -124,6 +125,38 @@ class PaymentController extends Controller
             \Illuminate\Support\Facades\Log::error('[WhatsApp] Order notification failed: ' . $e->getMessage());
         }
         
+        if ($request->input('payment_method') === 'paypal') {
+            $paypal = app(PayPalService::class);
+            if (!$paypal->isConfigured()) {
+                $order->items()->delete();
+                $order->delete();
+
+                return response()->json([
+                    'message' => 'PayPal credentials (PAYPAL_CLIENT_ID & PAYPAL_CLIENT_SECRET) are not configured on the server yet. Please choose Pay at Counter / Cash on Delivery or add your PayPal keys in laravel/.env.',
+                ], 400);
+            }
+
+            $returnUrl = route('paypal.success', ['order' => $order->id]);
+            $cancelUrl = route('paypal.cancel', ['order' => $order->id]);
+            $result = $paypal->createOrder($order, $returnUrl, $cancelUrl);
+
+            if ($result['ok'] && !empty($result['approve_url'])) {
+                return response()->json([
+                    'message' => 'Order created and PayPal checkout initiated.',
+                    'payment_url' => $result['approve_url'],
+                    'paypal_order_id' => $result['paypal_order_id'],
+                    'order_id' => $order->id,
+                ]);
+            }
+
+            $order->items()->delete();
+            $order->delete();
+
+            return response()->json([
+                'message' => 'PayPal payment initiation failed: ' . ($result['error'] ?? 'Unknown error'),
+            ], 400);
+        }
+
         if ($request->input('payment_method') === 'sslcommerz') {
             $postDetails = Sslcommerz::setOrder((float)$total, (string)$order->id, 'Pizza Order')
                 ->setCustomer(
@@ -157,6 +190,75 @@ class PaymentController extends Controller
             'message' => 'Order successful.',
             'order_id' => $order->id,
         ]);
+    }
+
+    /**
+     * PayPal Return/Capture Callback
+     */
+    public function paypalSuccess(Request $request, PayPalService $paypal)
+    {
+        $frontendUrl = config('services.frontend_url', 'https://pizznapoli.de');
+        $orderId = $request->query('order');
+        $paypalToken = (string) $request->query('token', '');
+
+        $order = is_numeric($orderId) ? Order::find($orderId) : null;
+        if (!$order || $paypalToken === '') {
+            return redirect()->away("{$frontendUrl}/cart?payment=failed");
+        }
+
+        $capture = $paypal->captureOrder($paypalToken);
+
+        if ($capture['ok']) {
+            if ($order->payment_status !== 'paid') {
+                $order->update([
+                    'payment_status' => 'paid',
+                    'status' => 'processing',
+                ]);
+
+                Cart::where('user_id', $order->user_id)->delete();
+
+                try {
+                    Invoice::create([
+                        'order_id' => $order->id,
+                        'pdf_path' => $this->generateInvoicePdf($order),
+                    ]);
+                } catch (\Throwable $e) {
+                    try {
+                        \Illuminate\Support\Facades\Log::error('[PayPal] Invoice generation failed: ' . $e->getMessage());
+                    } catch (\Throwable) {
+                        // ignore
+                    }
+                }
+            }
+
+            return redirect()->away("{$frontendUrl}/payment/success?order={$order->id}&paid=1");
+        }
+
+        $order->update([
+            'payment_status' => 'failed',
+            'status' => 'cancelled',
+        ]);
+
+        return redirect()->away("{$frontendUrl}/cart?payment=failed");
+    }
+
+    /**
+     * PayPal Cancel Callback
+     */
+    public function paypalCancel(Request $request)
+    {
+        $frontendUrl = config('services.frontend_url', 'https://pizznapoli.de');
+        $orderId = $request->query('order');
+        $order = is_numeric($orderId) ? Order::find($orderId) : null;
+
+        if ($order && $order->payment_status === 'pending') {
+            $order->update([
+                'payment_status' => 'cancelled',
+                'status' => 'cancelled',
+            ]);
+        }
+
+        return redirect()->away("{$frontendUrl}/cart?payment=cancelled");
     }
     
     // পেমেন্ট সাকসেস কলব্যাক

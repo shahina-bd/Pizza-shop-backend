@@ -17,9 +17,20 @@ class PizzaResource extends JsonResource
     {
         $imagePath = $this->image;
 
-        $imageFullUrl = $imagePath
-            ? asset(Storage::url($imagePath))
-            : asset('images/no-image.png');
+        if (! $imagePath) {
+            $imageFullUrl = asset('images/no-image.png');
+        } elseif (str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://')) {
+            $imageFullUrl = $imagePath;
+        } elseif (
+            str_starts_with($imagePath, 'uploads/') ||
+            str_starts_with($imagePath, '/uploads/') ||
+            str_starts_with($imagePath, 'images/') ||
+            str_starts_with($imagePath, '/images/')
+        ) {
+            $imageFullUrl = url(ltrim($imagePath, '/'));
+        } else {
+            $imageFullUrl = asset(Storage::url($imagePath));
+        }
 
         return [
             'id' => $this->id,

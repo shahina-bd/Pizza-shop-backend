@@ -13,11 +13,23 @@ class PizzaUpdateRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $merges = [];
+
         if (! $this->has('price') && $this->has('selling_price')) {
-            $this->merge(['price' => $this->input('selling_price')]);
+            $merges['price'] = $this->input('selling_price');
         }
         if (! $this->has('status') && $this->has('is_active')) {
-            $this->merge(['status' => $this->input('is_active')]);
+            $merges['status'] = $this->input('is_active');
+        }
+        if (is_string($this->input('extras'))) {
+            $decoded = json_decode($this->input('extras'), true);
+            if (is_array($decoded)) {
+                $merges['extras'] = $decoded;
+            }
+        }
+
+        if (! empty($merges)) {
+            $this->merge($merges);
         }
     }
 
@@ -28,7 +40,8 @@ class PizzaUpdateRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'string', 'max:1000'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'size' => ['nullable', 'string', 'max:255'],
             'extras' => ['nullable', 'array'],
             'extras.*.name' => ['required_with:extras', 'string', 'max:100'],

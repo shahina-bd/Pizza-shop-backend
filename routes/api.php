@@ -88,6 +88,9 @@ Route::prefix('v1')->group(function(){
     Route::post('sslcommerz/cancel', [PaymentController::class, 'paymentCancel'])->name('sslc.cancel');
     Route::post('sslcommerz/ipn', [PaymentController::class, 'paymentIpn'])->name('sslc.ipn');
 
+    Route::get('paypal/success', [PaymentController::class, 'paypalSuccess'])->name('paypal.success');
+    Route::get('paypal/cancel', [PaymentController::class, 'paypalCancel'])->name('paypal.cancel');
+
 
      Route::middleware('auth:sanctum')->group(function(){
 
@@ -97,6 +100,7 @@ Route::prefix('v1')->group(function(){
           Route::get('admin/pizzas', [PizzaController::class, 'index']);
           Route::post('admin/pizzas', [PizzaController::class, 'store']);
           Route::put('admin/pizzas/{pizza}', [PizzaController::class, 'update']);
+          Route::post('admin/pizzas/{pizza}', [PizzaController::class, 'update']);
           Route::delete('admin/pizzas/{pizza}', [PizzaController::class, 'destroy']);
 
           // Category Management Routes

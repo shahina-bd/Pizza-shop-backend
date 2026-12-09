@@ -59,4 +59,13 @@ return [
         'expose_otp_when_unconfigured' => env('OTP_EXPOSE_WHEN_UNCONFIGURED', true),
     ],
 
+    'paypal' => [
+        'mode' => env('PAYPAL_MODE', 'sandbox'), // 'sandbox' or 'live'
+        'client_id' => env('PAYPAL_CLIENT_ID', ''),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET', ''),
+        'currency' => env('PAYPAL_CURRENCY', 'EUR'),
+    ],
+
+    'frontend_url' => rtrim((string) env('FRONTEND_URL', 'https://pizznapoli.de'), '/'),
+
 ];
